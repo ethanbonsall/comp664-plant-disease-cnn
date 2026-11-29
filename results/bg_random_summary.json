@@ -1,0 +1,242 @@
+{
+  "mode": "bg_random",
+  "best_val_macro_f1": 0.9874816983378136,
+  "plantvillage_test": {
+    "accuracy": 0.9856801909307876,
+    "macro_f1": 0.9806098170648436,
+    "report": {
+      "Tomato_healthy": {
+        "precision": 1.0,
+        "recall": 0.9968553459119497,
+        "f1-score": 0.9984251968503937,
+        "support": 318.0
+      },
+      "Tomato_Early_blight": {
+        "precision": 0.9113300492610837,
+        "recall": 0.925,
+        "f1-score": 0.9181141439205955,
+        "support": 200.0
+      },
+      "Tomato_Bacterial_spot": {
+        "precision": 0.992822966507177,
+        "recall": 0.9787735849056604,
+        "f1-score": 0.9857482185273159,
+        "support": 424.0
+      },
+      "Tomato_Late_blight": {
+        "precision": 0.9686684073107049,
+        "recall": 0.9712041884816754,
+        "f1-score": 0.9699346405228758,
+        "support": 382.0
+      },
+      "Tomato_mosaic_virus": {
+        "precision": 0.974025974025974,
+        "recall": 1.0,
+        "f1-score": 0.9868421052631579,
+        "support": 75.0
+      },
+      "Tomato_Yellow_Leaf_Curl_Virus": {
+        "precision": 1.0,
+        "recall": 0.9943977591036415,
+        "f1-score": 0.9971910112359551,
+        "support": 1071.0
+      },
+      "Tomato_Leaf_Mold": {
+        "precision": 0.9947643979057592,
+        "recall": 0.9895833333333334,
+        "f1-score": 0.9921671018276762,
+        "support": 192.0
+      },
+      "Tomato_Septoria_leaf_spot": {
+        "precision": 0.9831460674157303,
+        "recall": 0.9887005649717514,
+        "f1-score": 0.9859154929577465,
+        "support": 354.0
+      },
+      "Tomato_Spider_mites": {
+        "precision": 0.9824561403508771,
+        "recall": 1.0,
+        "f1-score": 0.9911504424778761,
+        "support": 336.0
+      },
+      "accuracy": 0.9856801909307876,
+      "macro avg": {
+        "precision": 0.9785793336419228,
+        "recall": 0.982723864078668,
+        "f1-score": 0.9806098170648436,
+        "support": 3352.0
+      },
+      "weighted avg": {
+        "precision": 0.985811444724602,
+        "recall": 0.9856801909307876,
+        "f1-score": 0.9857206940265012,
+        "support": 3352.0
+      }
+    }
+  },
+  "plantdoc_test": {
+    "accuracy": 0.27479892761394104,
+    "macro_f1": 0.18281802259739416,
+    "report": {
+      "Tomato_healthy": {
+        "precision": 0.75,
+        "recall": 0.09523809523809523,
+        "f1-score": 0.16901408450704225,
+        "support": 63.0
+      },
+      "Tomato_Early_blight": {
+        "precision": 0.1891025641025641,
+        "recall": 0.6704545454545454,
+        "f1-score": 0.295,
+        "support": 88.0
+      },
+      "Tomato_Bacterial_spot": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 110.0
+      },
+      "Tomato_Late_blight": {
+        "precision": 0.3348623853211009,
+        "recall": 0.6576576576576577,
+        "f1-score": 0.44376899696048633,
+        "support": 111.0
+      },
+      "Tomato_mosaic_virus": {
+        "precision": 1.0,
+        "recall": 0.018518518518518517,
+        "f1-score": 0.03636363636363636,
+        "support": 54.0
+      },
+      "Tomato_Yellow_Leaf_Curl_Virus": {
+        "precision": 0.373134328358209,
+        "recall": 0.32894736842105265,
+        "f1-score": 0.34965034965034963,
+        "support": 76.0
+      },
+      "Tomato_Leaf_Mold": {
+        "precision": 0.6666666666666666,
+        "recall": 0.04395604395604396,
+        "f1-score": 0.08247422680412371,
+        "support": 91.0
+      },
+      "Tomato_Septoria_leaf_spot": {
+        "precision": 0.29838709677419356,
+        "recall": 0.24503311258278146,
+        "f1-score": 0.2690909090909091,
+        "support": 151.0
+      },
+      "Tomato_Spider_mites": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 2.0
+      },
+      "accuracy": 0.27479892761394104,
+      "macro avg": {
+        "precision": 0.40135033791363717,
+        "recall": 0.22886726020318834,
+        "f1-score": 0.18281802259739416,
+        "support": 746.0
+      },
+      "weighted avg": {
+        "precision": 0.3875899164161684,
+        "recall": 0.27479892761394104,
+        "f1-score": 0.21788363382777892,
+        "support": 746.0
+      }
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.8123271049575376,
+      "val_acc": 0.9500186497575531,
+      "val_macro_f1": 0.9288216360332621
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6452824095119728,
+      "val_acc": 0.9604625139873182,
+      "val_macro_f1": 0.9467086763146096
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.6091805513721342,
+      "val_acc": 0.969414397612831,
+      "val_macro_f1": 0.9621816409668482
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.5854604630497846,
+      "val_acc": 0.9746363297277135,
+      "val_macro_f1": 0.9627122548129203
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.5691546058183418,
+      "val_acc": 0.97911227154047,
+      "val_macro_f1": 0.9702035667315639
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.552776090758378,
+      "val_acc": 0.9757553151809026,
+      "val_macro_f1": 0.9652086777700118
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.5375582514820421,
+      "val_acc": 0.9828422230511004,
+      "val_macro_f1": 0.9752452339119547
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.5319211870323508,
+      "val_acc": 0.9798582618425961,
+      "val_macro_f1": 0.9741566415946613
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.5242157817765157,
+      "val_acc": 0.9843342036553525,
+      "val_macro_f1": 0.97773580571971
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.517461497726074,
+      "val_acc": 0.9828422230511004,
+      "val_macro_f1": 0.9778273336959598
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.5127407251804675,
+      "val_acc": 0.9891831406191719,
+      "val_macro_f1": 0.9843810301136203
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.5066116813302407,
+      "val_acc": 0.9873181648638568,
+      "val_macro_f1": 0.9823114353860682
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.5055598308654748,
+      "val_acc": 0.9917941066766132,
+      "val_macro_f1": 0.9874816983378136
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.5025286112971841,
+      "val_acc": 0.990302126072361,
+      "val_macro_f1": 0.985095669152373
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.5017604328942791,
+      "val_acc": 0.9895561357702349,
+      "val_macro_f1": 0.9829784742587376
+    }
+  ]
+}
