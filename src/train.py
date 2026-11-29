@@ -24,11 +24,57 @@ def set_seed(seed: int) -> None:
     torch.cuda.manual_seed_all(seed)
 
 
+def build_segmented_lookup(data_root: Path) -> dict[tuple[str, str], Path]:
+    """Map (class_folder, lowercase_stem) -> segmented image path."""
+    seg_root = data_root / "PlantVillage-Dataset" / "raw" / "segmented"
+    lookup = {}
+    if not seg_root.exists():
+        return lookup
+    for folder in seg_root.iterdir():
+        if not folder.is_dir():
+            continue
+        for p in folder.iterdir():
+            if not p.is_file():
+                continue
+            stem = p.stem.lower().replace("_final_masked", "")
+            lookup[(folder.name, stem)] = p
+    return lookup
+
+
+def make_random_background(h: int, w: int) -> np.ndarray:
+    """Generate a synthetic cluttered background (random base + patches + noise)."""
+    base_color = np.random.randint(0, 256, size=(1, 1, 3), dtype=np.int16)
+    bg = np.broadcast_to(base_color, (h, w, 3)).copy()
+
+    # Add 3-8 random colored blocks to mimic foliage, soil, sky, and shadows
+    for _ in range(random.randint(3, 8)):
+        y1 = random.randint(0, h - 1)
+        x1 = random.randint(0, w - 1)
+        y2 = min(h, y1 + random.randint(h // 8, h // 2))
+        x2 = min(w, x1 + random.randint(w // 8, w // 2))
+        patch_color = np.random.randint(0, 256, size=(1, 1, 3), dtype=np.int16)
+        bg[y1:y2, x1:x2] = patch_color
+
+    noise = np.random.normal(0, 18, size=(h, w, 3)).astype(np.int16)
+    return np.clip(bg + noise, 0, 255).astype(np.uint8)
+
+
 class LeafDataset(Dataset):
-    def __init__(self, df: pd.DataFrame, data_root: Path, transform):
+    def __init__(
+        self,
+        df: pd.DataFrame,
+        data_root: Path,
+        transform,
+        bg_random: bool = False,
+        seg_lookup: dict | None = None,
+        bg_prob: float = 0.8,
+    ):
         self.df = df.reset_index(drop=True)
         self.data_root = data_root
         self.transform = transform
+        self.bg_random = bg_random
+        self.seg_lookup = seg_lookup or {}
+        self.bg_prob = bg_prob
 
     def __len__(self) -> int:
         return len(self.df)
@@ -36,9 +82,27 @@ class LeafDataset(Dataset):
     def __getitem__(self, idx: int):
         row = self.df.iloc[idx]
         img_path = self.data_root / row["rel_path"]
-        with Image.open(img_path) as img:
-            img = img.convert("RGB")
+
+        use_seg = self.bg_random and (random.random() < self.bg_prob)
+        seg_path = None
+        if use_seg:
+            seg_path = self.seg_lookup.get((img_path.parent.name, img_path.stem.lower()))
+
+        if seg_path is not None:
+            with Image.open(seg_path) as seg_img:
+                arr = np.array(seg_img.convert("RGB"))
+            # In PlantVillage segmented images, removed background pixels are near-black
+            bg_mask = arr.max(axis=2) < 12
+            if bg_mask.any():
+                bg = make_random_background(arr.shape[0], arr.shape[1])
+                arr[bg_mask] = bg[bg_mask]
+            img = Image.fromarray(arr)
             x = self.transform(img)
+        else:
+            with Image.open(img_path) as img:
+                img = img.convert("RGB")
+                x = self.transform(img)
+
         return x, int(row["class_id"]), row["rel_path"]
 
 
@@ -50,7 +114,7 @@ def get_transforms(mode: str):
     ])
     if mode == "baseline":
         train_tf = eval_tf
-    elif mode == "augmented":
+    elif mode in ("augmented", "bg_random"):
         train_tf = transforms.Compose([
             transforms.RandomResizedCrop(224, scale=(0.6, 1.0)),
             transforms.RandomHorizontalFlip(p=0.5),
@@ -106,7 +170,7 @@ def evaluate(model, loader, device, id_to_label):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=["baseline", "augmented"], required=True)
+    parser.add_argument("--mode", choices=["baseline", "augmented", "bg_random"], required=True)
     parser.add_argument("--manifest", type=Path, default=Path("manifests/dataset_manifest.csv"))
     parser.add_argument("--data-root", type=Path, required=True)
     parser.add_argument("--checkpoint-dir", type=Path, required=True)
@@ -121,7 +185,7 @@ def main():
 
     set_seed(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"Running mode={args.mode} on device={device}")
+    print(f"Running mode={args.mode} on device={device}", flush=True)
 
     df = pd.read_csv(args.manifest)
     id_to_label = (
@@ -132,8 +196,18 @@ def main():
     )
     num_classes = len(id_to_label)
 
+    seg_lookup = build_segmented_lookup(args.data_root) if args.mode == "bg_random" else {}
+    if args.mode == "bg_random":
+        print(f"Indexed {len(seg_lookup)} segmented PlantVillage images", flush=True)
+
     train_tf, eval_tf = get_transforms(args.mode)
-    train_ds = LeafDataset(df[df["split"] == "pv_train"], args.data_root, train_tf)
+    train_ds = LeafDataset(
+        df[df["split"] == "pv_train"],
+        args.data_root,
+        train_tf,
+        bg_random=(args.mode == "bg_random"),
+        seg_lookup=seg_lookup,
+    )
     val_ds = LeafDataset(df[df["split"] == "pv_val"], args.data_root, eval_tf)
     pv_test_ds = LeafDataset(df[df["split"] == "pv_test"], args.data_root, eval_tf)
     pd_test_ds = LeafDataset(df[df["split"] == "plantdoc_test"], args.data_root, eval_tf)
@@ -159,7 +233,7 @@ def main():
     model.fc = nn.Linear(model.fc.in_features, num_classes)
     model = model.to(device)
 
-    criterion = nn.CrossEntropyLoss()
+    criterion = nn.CrossEntropyLoss(label_smoothing=0.1 if args.mode == "bg_random" else 0.0)
     optimizer = torch.optim.AdamW(
         model.parameters(), lr=args.lr, weight_decay=args.weight_decay
     )
