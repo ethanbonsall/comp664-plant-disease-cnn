@@ -11,7 +11,7 @@ from PIL import Image
 from sklearn.metrics import accuracy_score, classification_report, f1_score
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
-from torchvision.models import ResNet18_Weights, resnet18
+from torchvision.models import ConvNeXt_Tiny_Weights, ResNet18_Weights, convnext_tiny, resnet18
 
 IMAGENET_MEAN = [0.485, 0.456, 0.406]
 IMAGENET_STD = [0.229, 0.224, 0.225]
@@ -114,7 +114,7 @@ def get_transforms(mode: str):
     ])
     if mode == "baseline":
         train_tf = eval_tf
-    elif mode in ("augmented", "bg_random"):
+    elif mode in ("augmented", "bg_random", "convnext_aug"):
         train_tf = transforms.Compose([
             transforms.RandomResizedCrop(224, scale=(0.6, 1.0)),
             transforms.RandomHorizontalFlip(p=0.5),
@@ -170,7 +170,7 @@ def evaluate(model, loader, device, id_to_label):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=["baseline", "augmented", "bg_random"], required=True)
+    parser.add_argument("--mode", choices=["baseline", "augmented", "bg_random", "convnext_aug"], required=True)
     parser.add_argument("--manifest", type=Path, default=Path("manifests/dataset_manifest.csv"))
     parser.add_argument("--data-root", type=Path, required=True)
     parser.add_argument("--checkpoint-dir", type=Path, required=True)
@@ -229,8 +229,12 @@ def main():
         num_workers=args.num_workers, pin_memory=True
     )
 
-    model = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
-    model.fc = nn.Linear(model.fc.in_features, num_classes)
+    if args.mode == "convnext_aug":
+        model = convnext_tiny(weights=ConvNeXt_Tiny_Weights.IMAGENET1K_V1)
+        model.classifier[2] = nn.Linear(model.classifier[2].in_features, num_classes)
+    else:
+        model = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
+        model.fc = nn.Linear(model.fc.in_features, num_classes)
     model = model.to(device)
 
     criterion = nn.CrossEntropyLoss(label_smoothing=0.1 if args.mode == "bg_random" else 0.0)
